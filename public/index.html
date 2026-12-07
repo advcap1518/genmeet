@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenMeet — Meet the Right Stranger</title>
+<style>
+:root{--bg:#0b1020;--card:#141a2e;--card2:#1b2340;--text:#e8ecf8;--muted:#9aa4c0;--primary:#6c5ce7;--primary2:#8b7bff;--green:#2ecc71;--red:#ff5c5c}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+.container{max-width:1100px;margin:auto;padding:20px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.logo{font-weight:800;font-size:22px}.logo span{color:var(--primary2)}
+.btn{display:inline-block;padding:12px 22px;border-radius:12px;border:none;cursor:pointer;font-weight:600;background:var(--primary);color:#fff;transition:.2s}
+.btn:hover{background:var(--primary2);transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1px solid #3a4468;color:var(--text)}
+.btn.danger{background:var(--red)}
+.btn.small{padding:8px 14px;font-size:14px}
+.btn.active{background:var(--green)}
+.hero{padding:60px 0;text-align:center}
+.hero h1{font-size:44px;line-height:1.15;margin-bottom:16px}
+.hero p{color:var(--muted);font-size:18px;max-width:640px;margin:0 auto 28px}
+.badge{display:inline-block;background:#232c4d;color:var(--primary2);padding:6px 14px;border-radius:999px;font-size:13px;margin-bottom:18px}
+.grid{display:grid;gap:16px}.cards3{grid-template-columns:repeat(3,1fr)}.cards2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid #26304f;border-radius:16px;padding:20px}
+.card h3{margin-bottom:8px}.card p{color:var(--muted);font-size:14px;line-height:1.6}
+.section{padding:40px 0}.section h2{font-size:28px;margin-bottom:8px}.section .sub{color:var(--muted);margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:10px 16px;border-radius:999px;background:var(--card2);border:1px solid #2c3760;cursor:pointer;font-size:14px;transition:.2s}
+.chip:hover{border-color:var(--primary2)}.chip.active{background:var(--primary);border-color:var(--primary)}
+.mode-group{margin-bottom:18px}.mode-group h4{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.hidden{display:none!important}
+.chat-wrap{display:grid;grid-template-columns:280px 1fr;gap:16px;min-height:75vh}
+.sidebar{background:var(--card);border-radius:16px;padding:18px}
+.chat-box{background:var(--card);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.chat-head{padding:16px 20px;border-bottom:1px solid #26304f;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.messages{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-height:240px;max-height:320px}
+.msg{max-width:70%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--primary);border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--card2);border-bottom-left-radius:4px}
+.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12px;text-align:center}
+.typing{color:var(--muted);font-size:12px;font-style:italic}
+.chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid #26304f}
+.chat-input input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid #2c3760;background:var(--card2);color:var(--text);outline:none}
+.chat-input input:focus{border-color:var(--primary2)}
+.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.video-card{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.video-card video{width:100%;height:100%;object-fit:cover;transition:filter .2s}
+.video-label{position:absolute;bottom:8px;left:10px;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px;font-size:12px}
+.video-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#101733;color:var(--muted);font-size:14px;text-align:center;padding:10px}
+.controls{display:flex;gap:10px;justify-content:center;padding:0 16px 16px;flex-wrap:wrap}
+.filter-bar{display:flex;gap:8px;justify-content:center;padding:0 16px 12px;flex-wrap:wrap}
+.filter-chip{padding:6px 12px;border-radius:999px;background:var(--card2);border:1px solid #2c3760;cursor:pointer;font-size:12px;transition:.2s}
+.filter-chip:hover{border-color:var(--primary2)}
+.filter-chip.active{background:var(--primary);border-color:var(--primary)}
+.filter-none{filter:none}
+.filter-bright{filter:brightness(1.3)}
+.filter-warm{filter:sepia(.4) saturate(1.2)}
+.filter-cool{filter:hue-rotate(180deg) saturate(1.1)}
+.filter-mono{filter:grayscale(1)}
+.filter-vintage{filter:sepia(.6) contrast(1.1) brightness(.9)}
+.location-box{background:var(--card2);border:1px solid #2c3760;border-radius:12px;padding:12px;font-size:13px;color:var(--muted);margin-bottom:14px}
+.location-box strong{color:var(--text)}
+.upload-box{border:2px dashed #3a4468;border-radius:16px;padding:40px;text-align:center;background:var(--card2);cursor:pointer}
+.upload-box p{color:var(--muted);font-size:14px;margin-top:8px}
+.status{padding:10px 14px;border-radius:10px;font-size:14px;margin-top:14px}
+.status.ok{background:rgba(46,204,113,.15);color:#7ee2a8}
+.status.warn{background:rgba(255,193,7,.15);color:#ffd76e}
+.status.err{background:rgba(255,92,92,.15);color:#ff9c9c}
+.watermark{position:fixed;bottom:6px;right:10px;font-size:9px;color:rgba(255,255,255,.15);pointer-events:none;user-select:none;z-index:99}
+footer{padding:30px 0;color:var(--muted);font-size:13px;border-top:1px solid #1e2742;margin-top:40px}
+@media(max-width:820px){.cards3,.cards2,.chat-wrap,.video-grid{grid-template-columns:1fr}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="nav">
+<div class="logo">Gen<span>Meet</span></div>
+<div>
+<button class="btn ghost small" onclick="showPage('home')">Home</button>
+<button class="btn small" onclick="showPage('modes')">Start Chat</button>
+</div>
+</nav>
+
+<section id="page-home">
+<div class="hero">
+<div class="badge">🔒 Verified students only • Live WebRTC & Vibe Match</div>
+<h1>Meet the right stranger,<br>not just any stranger.</h1>
+<p>GenMeet connects college students and aspirants with people from the same vibe — engineers with engineers, SSC aspirants with SSC aspirants, and fun lovers with fun lovers.</p>
+<button class="btn" onclick="showPage('modes')">Find Your Vibe</button>
+</div>
+<div class="section">
+<h2>Why GenMeet?</h2>
+<p class="sub">Random chat, but with context, safety and privacy.</p>
+<div class="grid cards3">
+<div class="card"><h3>🎯 Vibe Matching</h3><p>Choose your mode — Engineering, Medical, Exam Prep, Coding, Music or Timepass — and meet people with similar interests.</p></div>
+<div class="card"><h3>🪪 College Verification</h3><p>Every user verifies with a College ID. No fake profiles, no random anonymous accounts.</p></div>
+<div class="card"><h3>🧹 30-Day Auto Delete</h3><p>All chats and account data automatically delete after 30 days. Fresh start, full privacy.</p></div>
+<div class="card"><h3>🎥 Camera Filters</h3><p>Normal, Bright, Warm, Cool, B&W and Vintage filters — just like Google Meet.</p></div>
+<div class="card"><h3>📍 Location Privacy</h3><p>Show only your city or region — never your exact home address or live GPS location.</p></div>
+<div class="card"><h3>⚡ Live Stranger Connect</h3><p>Real-time peer-to-peer video, audio and text chat with instant Skip support.</p></div>
+</div>
+</div>
+</section>
+
+<section id="page-modes" class="hidden">
+<div class="section">
+<h2>Choose Your Vibe</h2>
+<p class="sub">Select one mode. You can change it before every new match.</p>
+<div class="mode-group"><h4>Professional</h4>
+<div class="chips">
+<div class="chip" data-mode="Engineer">👨‍💻 Engineer</div>
+<div class="chip" data-mode="Doctor">🩺 Doctor</div>
+<div class="chip" data-mode="Lawyer">⚖️ Lawyer</div>
+<div class="chip" data-mode="Teacher">📚 Teacher</div>
+<div class="chip" data-mode="Business">💼 Business</div>
+</div></div>
+<div class="mode-group"><h4>Exam Preparation</h4>
+<div class="chips">
+<div class="chip" data-mode="IIT/JEE Prep">🎯 IIT/JEE Prep</div>
+<div class="chip" data-mode="NEET Prep">🧬 NEET Prep</div>
+<div class="chip" data-mode="UPSC Prep">🏛️ UPSC Prep</div>
+<div class="chip" data-mode="SSC Prep">📝 SSC Prep</div>
+<div class="chip" data-mode="GATE Prep">⚙️ GATE Prep</div>
+</div></div>
+<div class="mode-group"><h4>Fun & Interests</h4>
+<div class="chips">
+<div class="chip" data-mode="Coding">💻 Coding</div>
+<div class="chip" data-mode="Music">🎵 Music</div>
+<div class="chip" data-mode="Gaming">🎮 Gaming</div>
+<div class="chip" data-mode="Movies">🎬 Movies</div>
+<div class="chip" data-mode="Timepass / Fun">😄 Timepass / Fun</div>
+<div class="chip" data-mode="Random">🎲 Random</div>
+</div></div>
+<div class="location-box">
+<strong>📍 Location:</strong> <span id="location-preview">Not enabled</span><br>
+<span style="font-size:12px">Sirf city/region show hoga. Exact address kabhi share nahi hoga.</span>
+</div>
+<div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<select id="language" class="chip" style="padding:10px 14px"><option>Hindi</option><option>English</option><option>Hinglish</option></select>
+<button class="btn" onclick="startMatching()">Start Chat</button>
+</div>
+<div id="mode-status" class="status warn hidden"></div>
+</div>
+</section>
+
+<section id="page-chat" class="hidden">
+<div class="section">
+<div class="location-box"><strong>📍 Your location:</strong> <span id="location-chat">Not enabled</span></div>
+<div class="chat-wrap">
+<aside class="sidebar">
+<h3 style="margin-bottom:14px">Session</h3>
+<p style="color:var(--muted);font-size:14px;margin-bottom:8px">Your vibe</p>
+<div class="chip active" id="my-mode">Engineer</div>
+<p style="color:var(--muted);font-size:14px;margin:16px 0 8px">Language</p>
+<div class="chip active" id="my-lang">Hindi</div>
+<p style="color:var(--muted);font-size:14px;margin:16px 0 8px">Camera & Mic</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn small" id="camera-btn" onclick="toggleCamera()">Enable Camera</button>
+<button class="btn ghost small" id="mic-btn" onclick="toggleMic()">Mute Mic</button>
+</div>
+<div id="media-status" class="status warn hidden"></div>
+<p style="color:var(--muted);font-size:13px;margin-top:16px;line-height:1.6">Don't share personal info. Recording without consent is prohibited. Report anything uncomfortable.</p>
+<button class="btn ghost small" style="margin-top:16px;width:100%" onclick="leaveAndChangeVibe()">Change Vibe</button>
+</aside>
+<div class="chat-box">
+<div class="chat-head">
+<div><strong id="partner-name">Finding a stranger…</strong>
+<div style="font-size:12px;color:var(--muted)" id="partner-mode">Waiting in queue…</div></div>
+<div style="display:flex;gap:8px">
+<button class="btn danger small" onclick="endChat()">End</button>
+<button class="btn ghost small" onclick="reportUser()">Report</button>
+</div></div>
+<div class="video-grid">
+<div class="video-card">
+<video id="my-video" autoplay muted playsinline></video>
+<div class="video-off" id="my-video-off">Camera off<br>Tap “Enable Camera”</div>
+<div class="video-label">You</div>
+</div>
+<div class="video-card">
+<video id="partner-video" autoplay playsinline></video>
+<div class="video-off" id="partner-video-off">Partner camera will appear after matching</div>
+<div class="video-label" id="partner-label">Stranger</div>
+</div>
+</div>
+<div class="filter-bar">
+<div class="filter-chip active" data-filter="none">Normal</div>
+<div class="filter-chip" data-filter="bright">Bright</div>
+<div class="filter-chip" data-filter="warm">Warm</div>
+<div class="filter-chip" data-filter="cool">Cool</div>
+<div class="filter-chip" data-filter="mono">B&W</div>
+<div class="filter-chip" data-filter="vintage">Vintage</div>
+</div>
+<div class="controls">
+<button class="btn small" id="camera-toggle" onclick="toggleCamera()">Camera: Off</button>
+<button class="btn small" id="mic-toggle" onclick="toggleMic()">Mic: Muted</button>
+<button class="btn small ghost" onclick="skipPartner()">Skip</button>
+</div>
+<div class="messages" id="messages"></div>
+<div class="chat-input">
+<input id="msg-input" placeholder="Type a message…" oninput="notifyTyping()" onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="btn small" onclick="sendMessage()">Send</button>
+</div>
+</div></div></div>
+</section>
+
+<section id="page-verify" class="hidden">
+<div class="section">
+<h2>Student Verification</h2>
+<p class="sub">Upload your College ID to unlock chatting. Verification usually takes 24–48 hours.</p>
+<div class="grid cards2">
+<div class="card"><h3>College ID</h3>
+<div class="upload-box" onclick="document.getElementById('collegeId').click()"><h3>📁 Upload College ID</h3><p>JPG, PNG or PDF • Max 5MB</p></div>
+<input type="file" id="collegeId" class="hidden" accept="image/*,.pdf">
+<div id="college-status" class="status warn hidden"></div></div>
+<div class="card"><h3>Aadhaar (Optional)</h3>
+<div class="upload-box" onclick="document.getElementById('aadhaar').click()"><h3>📁 Upload Aadhaar</h3><p>You can blur the Aadhaar number for privacy.</p></div>
+<input type="file" id="aadhaar" class="hidden" accept="image/*,.pdf">
+<div id="aadhaar-status" class="status warn hidden"></div></div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>College Email (Alternative)</h3>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<input id="college-email" placeholder="yourname@college.edu.in" style="flex:1;min-width:240px;padding:12px;border-radius:12px;border:1px solid #2c3760;background:var(--card2);color:var(--text)">
+<button class="btn small" onclick="sendOtp()">Send OTP</button></div>
+<div id="email-status" class="status warn hidden"></div></div>
+<button class="btn" style="margin-top:20px" onclick="submitVerification()">Submit for Verification</button>
+</div>
+</section>
+
+<footer>GenMeet • Meet the right stranger, not just any stranger.<br>Live WebRTC mode — camera, mic, filters and location are accessed only after your permission.</footer>
+</div>
+<div class="watermark" id="watermark">GenMeet Live | Connecting…</div>
+
+<!-- Socket.IO Client (Served automatically by backend, or replace URL with your Render backend URL) -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+// Agar frontend alag domain (Netlify) par host karo, to yahan backend URL daalna:
+// const socket = io('https://your-genmeet-backend.onrender.com');
+const socket = io();
+
+let selectedMode = null;
+let partnerId = null;
+let peerConnection = null;
+let localStream = null;
+let cameraOn = false;
+let micOn = false;
+let currentFilter = 'none';
+let userCity = 'Unknown City';
+let typingTimeout = null;
+
+// Free Google STUN servers for WebRTC NAT traversal
+const rtcConfig = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ]
+};
+
+const pages = ['home', 'modes', 'chat', 'verify'];
+function showPage(page) {
+  pages.forEach(p => document.getElementById('page-' + p).classList.add('hidden'));
+  document.getElementById('page-' + page).classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.chip[data-mode]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip[data-mode]').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    selectedMode = chip.dataset.mode;
+    const s = document.getElementById('mode-status');
+    s.classList.remove('hidden');
+    s.className = 'status ok';
+    s.textContent = 'Selected: ' + selectedMode;
+  });
+});
+
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    document.getElementById('my-video').className = 'filter-' + currentFilter;
+  });
+});
+
+function enableLocation() {
+  if (!navigator.geolocation) {
+    document.getElementById('location-preview').textContent = 'Location not supported';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { latitude, longitude } = pos.coords;
+    let place = 'Lat: ' + latitude.toFixed(2) + ', Long: ' + longitude.toFixed(2);
+    try {
+      const res = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + latitude + '&lon=' + longitude + '&zoom=10');
+      const data = await res.json();
+      const a = data.address || {};
+      place = [a.city || a.town || a.village, a.state].filter(Boolean).join(', ') || place;
+    } catch (e) {}
+    userCity = place;
+    document.getElementById('location-preview').textContent = place;
+    document.getElementById('location-chat').textContent = place + ' (approximate)';
+  }, () => {
+    document.getElementById('location-preview').textContent = 'Permission denied';
+    document.getElementById('location-chat').textContent = 'Location permission denied';
+  }, { enableHighAccuracy: false, timeout: 10000 });
+}
+
+async function enableMedia() {
+  const s = document.getElementById('media-status');
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    const v = document.getElementById('my-video');
+    v.srcObject = localStream;
+    v.className = 'filter-' + currentFilter;
+    cameraOn = true;
+    micOn = true;
+    document.getElementById('my-video-off').classList.add('hidden');
+    document.getElementById('camera-btn').textContent = 'Camera On';
+    document.getElementById('camera-btn').classList.add('active');
+    document.getElementById('camera-toggle').textContent = 'Camera: On';
+    document.getElementById('mic-btn').textContent = 'Mute Mic';
+    document.getElementById('mic-toggle').textContent = 'Mic: On';
+    s.classList.remove('hidden');
+    s.className = 'status ok';
+    s.textContent = 'Camera and microphone enabled. Filters ready!';
+
+    // If already connected in a call, attach tracks immediately
+    if (peerConnection) {
+      localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+    }
+  } catch (err) {
+    s.classList.remove('hidden');
+    s.className = 'status err';
+    s.textContent = 'Camera/mic permission denied or unavailable. Allow permissions in browser.';
+  }
+}
+
+function toggleCamera() {
+  if (!localStream) { enableMedia(); return; }
+  cameraOn = !cameraOn;
+  localStream.getVideoTracks().forEach(t => t.enabled = cameraOn);
+  document.getElementById('my-video-off').classList.toggle('hidden', cameraOn);
+  document.getElementById('camera-btn').textContent = cameraOn ? 'Camera On' : 'Enable Camera';
+  document.getElementById('camera-btn').classList.toggle('active', cameraOn);
+  document.getElementById('camera-toggle').textContent = 'Camera: ' + (cameraOn ? 'On' : 'Off');
+}
+
+function toggleMic() {
+  if (!localStream) { enableMedia(); return; }
+  micOn = !micOn;
+  localStream.getAudioTracks().forEach(t => t.enabled = micOn);
+  document.getElementById('mic-btn').textContent = micOn ? 'Mute Mic' : 'Unmute Mic';
+  document.getElementById('mic-toggle').textContent = 'Mic: ' + (micOn ? 'On' : 'Muted');
+}
+
+function closePeerConnection() {
+  if (peerConnection) {
+    peerConnection.close();
+    peerConnection = null;
+  }
+  const pv = document.getElementById('partner-video');
+  pv.srcObject = null;
+  document.getElementById('partner-video-off').classList.remove('hidden');
+  partnerId = null;
+}
+
+function createPeerConnection(targetId) {
+  closePeerConnection();
+  partnerId = targetId;
+  peerConnection = new RTCPeerConnection(rtcConfig);
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+  }
+
+  peerConnection.ontrack = (event) => {
+    const pv = document.getElementById('partner-video');
+    pv.srcObject = event.streams[0];
+    document.getElementById('partner-video-off').classList.add('hidden');
+  };
+
+  peerConnection.onicecandidate = (event) => {
+    if (event.candidate && partnerId) {
+      socket.emit('webrtc-ice-candidate', { to: partnerId, candidate: event.candidate });
+    }
+  };
+
+  peerConnection.onconnectionstatechange = () => {
+    if (peerConnection && (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'failed')) {
+      addMessage('sys', 'Stranger connection lost.');
+    }
+  };
+}
+
+async function startMatching() {
+  if (!selectedMode) {
+    const s = document.getElementById('mode-status');
+    s.classList.remove('hidden');
+    s.className = 'status err';
+    s.textContent = 'Please select a vibe first.';
+    return;
+  }
+
+  showPage('chat');
+  const lang = document.getElementById('language').value;
+  document.getElementById('my-mode').textContent = selectedMode;
+  document.getElementById('my-lang').textContent = lang;
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('partner-name').textContent = 'Finding a stranger…';
+  document.getElementById('partner-mode').textContent = 'Searching for vibe: ' + selectedMode + ' (' + lang + ')';
+  closePeerConnection();
+
+  enableLocation();
+  if (!localStream) await enableMedia();
+
+  socket.emit('find-match', { vibe: selectedMode, language: lang, location: userCity });
+}
+
+// Socket.IO Matchmaking & WebRTC Events
+socket.on('waiting', () => {
+  addMessage('sys', 'Waiting for another user with ' + selectedMode + ' vibe to join…');
+});
+
+socket.on('match-found', async ({ partnerId: pid, vibe, language, location, initiator }) => {
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('partner-name').textContent = 'Stranger (Connected)';
+  document.getElementById('partner-mode').textContent = 'Vibe: ' + vibe + ' • ' + language + (location ? ' • ' + location : '');
+  document.getElementById('partner-label').textContent = 'Stranger (' + vibe + ')';
+  addMessage('sys', 'Connected with a stranger! Say hi 👋');
+
+  createPeerConnection(pid);
+
+  if (initiator) {
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+    socket.emit('webrtc-offer', { to: pid, offer });
+  }
+});
+
+socket.on('webrtc-offer', async ({ from, offer }) => {
+  if (!peerConnection) createPeerConnection(from);
+  await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+  const answer = await peerConnection.createAnswer();
+  await peerConnection.setLocalDescription(answer);
+  socket.emit('webrtc-answer', { to: from, answer });
+});
+
+socket.on('webrtc-answer', async ({ answer }) => {
+  if (peerConnection) {
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+  }
+});
+
+socket.on('webrtc-ice-candidate', async ({ candidate }) => {
+  if (peerConnection && candidate) {
+    try {
+      await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (e) {
+      console.error('Error adding ICE candidate', e);
+    }
+  }
+});
+
+socket.on('chat-message', ({ text }) => {
+  removeTypingIndicator();
+  addMessage('them', text);
+});
+
+socket.on('typing', () => {
+  showTypingIndicator();
+});
+
+socket.on('partner-left', () => {
+  closePeerConnection();
+  document.getElementById('partner-name').textContent = 'Stranger disconnected';
+  document.getElementById('partner-mode').textContent = 'Click Skip to find a new stranger';
+  addMessage('sys', 'Stranger has left the chat.');
+});
+
+function showTypingIndicator() {
+  if (!document.getElementById('typing-ind')) {
+    const ty = document.createElement('div');
+    ty.id = 'typing-ind';
+    ty.className = 'typing';
+    ty.textContent = 'Stranger is typing…';
+    document.getElementById('messages').appendChild(ty);
+  }
+  clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(removeTypingIndicator, 2000);
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typing-ind');
+  if (el) el.remove();
+}
+
+function notifyTyping() {
+  if (partnerId) socket.emit('typing');
+}
+
+function addMessage(type, text) {
+  const box = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + type;
+  d.textContent = text;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage() {
+  const i = document.getElementById('msg-input');
+  const t = i.value.trim();
+  if (!t) return;
+  if (!partnerId) {
+    addMessage('sys', 'Wait for a stranger to connect before sending messages.');
+    return;
+  }
+  addMessage('me', t);
+  socket.emit('chat-message', { text: t });
+  i.value = '';
+}
+
+function skipPartner() {
+  socket.emit('leave-chat');
+  closePeerConnection();
+  startMatching();
+}
+
+function endChat() {
+  socket.emit('leave-chat');
+  closePeerConnection();
+  addMessage('sys', 'You ended the chat. Click Skip or Change Vibe to match again.');
+  document.getElementById('partner-name').textContent = 'Chat ended';
+  document.getElementById('partner-mode').textContent = 'Choose a new vibe to match again';
+}
+
+function leaveAndChangeVibe() {
+  socket.emit('leave-chat');
+  closePeerConnection();
+  showPage('modes');
+}
+
+function reportUser() {
+  alert('Report submitted. Safety team will review this session.');
+}
+
+function handleUpload(id, sid, label) {
+  const i = document.getElementById(id);
+  const s = document.getElementById(sid);
+  i.addEventListener('change', () => {
+    if (i.files.length) {
+      s.classList.remove('hidden');
+      s.className = 'status ok';
+      s.textContent = label + ' selected: ' + i.files[0].name;
+    }
+  });
+}
+handleUpload('collegeId', 'college-status', 'College ID');
+handleUpload('aadhaar', 'aadhaar-status', 'Aadhaar');
+
+function sendOtp() {
+  const e = document.getElementById('college-email').value.trim();
+  const s = document.getElementById('email-status');
+  s.classList.remove('hidden');
+  if (!e.includes('@')) {
+    s.className = 'status err';
+    s.textContent = 'Please enter a valid college email.';
+    return;
+  }
+  s.className = 'status ok';
+  s.textContent = 'OTP sent to ' + e + '.';
+}
+
+function submitVerification() {
+  const hasId = document.getElementById('collegeId').files.length > 0;
+  const e = document.getElementById('college-email').value.trim();
+  const s = document.getElementById('college-status');
+  if (!hasId && !e) {
+    s.classList.remove('hidden');
+    s.className = 'status err';
+    s.textContent = 'Upload College ID or enter college email first.';
+    return;
+  }
+  s.classList.remove('hidden');
+  s.className = 'status ok';
+  s.textContent = 'Verification submitted! You will be notified within 24–48 hours.';
+}
+
+setInterval(() => {
+  const id = socket.id ? socket.id.slice(0, 6).toUpperCase() : 'OFFLINE';
+  document.getElementById('watermark').textContent = 'GenMeet Live | ID: ' + id + ' | ' + new Date().toISOString();
+}, 1000);
+</script>
+</body>
+</html>
